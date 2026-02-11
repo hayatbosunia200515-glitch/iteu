@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>ইনকাম সাইড ১০০</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: #e5e7eb;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #020617;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 0 15px #22c55e;
+    }
+
+    header h1 {
+      margin: 0;
+      color: #22c55e;
+      text-shadow: 0 0 10px #22c55e;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+    }
+
+    button {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #020617;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 10px #22c55e;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #22c55e;
+    }
+
+    .logout-btn {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      box-shadow: 0 0 10px #ef4444;
+      color: #fff;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .modal-content {
+      background: #020617;
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 20px #22c55e;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .modal-content h3 {
+      color: #22c55e;
+      margin-bottom: 10px;
+    }
+
+    .modal-content p {
+      font-size: 18px;
+      margin: 10px 0;
+    }
+
+    .admin-badge {
+      background: #22c55e;
+      color: #020617;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-left: 10px;
+      box-shadow: 0 0 10px #22c55e;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ইনকাম সাইড ১০০</h1>
+</header>
+
+<!-- LOGIN PAGE -->
+<div class="container" id="loginPage">
+  <div class="card">
+    <h2 style="color:#22c55e; text-align:center;">লগইন করুন</h2>
+    <input type="text" id="username" placeholder="ইউজারনেম লিখুন">
+    <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন">
+    <button onclick="login()">লগইন</button>
+    <p style="margin-top:10px; font-size:14px; text-align:center; color:#9ca3af;">
+      অ্যাডমিন লগইন: <b>admin / admin</b>
+    </p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="container hidden" id="dashboardPage">
+  <div class="card">
+    <h2 style="color:#22c55e;">
+      ড্যাশবোর্ড 
+      <span class="admin-badge" id="adminBadge" style="display:none;">ADMIN</span>
+    </h2>
+    <p>স্বাগতম! আপনি এখন লগইন অবস্থায় আছেন।</p>
+    <button onclick="openDepositModal()">জমা দিন</button>
+  </div>
+
+  <div class="card">
+    <h3 style="color:#22c55e;">অ্যাকাউন্ট অপশন</h3>
+    <button class="logout-btn" onclick="logout()">লগআউট</button>
+  </div>
+</div>
+
+<!-- DEPOSIT MODAL -->
+<div class="modal hidden" id="depositModal">
+  <div class="modal-content">
+    <h3>Send Money</h3>
+    <p style="font-size:22px; font-weight:bold;">01777777777</p>
+    <p style="color:#22c55e;">Send Money করুন</p>
+
+    <input type="text" id="trxCode" placeholder="ট্রানজেকশন কোড লিখুন">
+
+    <button onclick="submitTransaction()">সাবমিট করুন</button>
+    <br><br>
+    <button onclick="closeDepositModal()">বন্ধ করুন</button>
+  </div>
+</div>
+
+<script>
+  // Check login status on load
+  window.onload = function() {
+    if (localStorage.getItem("loggedIn") === "true") {
+      showDashboard();
+    } else {
+      showLogin();
+    }
+  };
+
+  function login() {
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+
+    if (user === "admin" && pass === "admin") {
+      localStorage.setItem("loggedIn", "true");
+      localStorage.setItem("isAdmin", "true");
+      showDashboard();
+      document.getElementById("adminBadge").style.display = "inline-block";
+    } else {
+      alert("ভুল ইউজারনেম বা পাসওয়ার্ড!");
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem("loggedIn");
+    localStorage.removeItem("isAdmin");
+    showLogin();
+  }
+
+  function showDashboard() {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("dashboardPage").classList.remove("hidden");
+
+    if (localStorage.getItem("isAdmin") === "true") {
+      document.getElementById("adminBadge").style.display = "inline-block";
+    } else {
+      document.getElementById("adminBadge").style.display = "none";
+    }
+  }
+
+  function showLogin() {
+    document.getElementById("dashboardPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+  }
+
+  function openDepositModal() {
+    document.getElementById("depositModal").classList.remove("hidden");
+  }
+
+  function closeDepositModal() {
+    document.getElementById("depositModal").classList.add("hidden");
+  }
+
+  function submitTransaction() {
+    const trx = document.getElementById("trxCode").value.trim();
+
+    if (trx === "") {
+      alert("দয়া করে ট্রানজেকশন কোড লিখুন!");
+      return;
+    }
+
+    alert("আপনার ট্রানজেকশন কোড সাবমিট হয়েছে: " + trx);
+    document.getElementById("trxCode").value = "";
+    closeDepositModal();
+  }
+</script>
+
+</body>
+</html>
